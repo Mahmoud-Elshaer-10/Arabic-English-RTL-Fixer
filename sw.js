@@ -2,7 +2,7 @@
 
 // Network first, cache as a fallback: the app always gets the newest files when
 // online and still opens offline. Bump CACHE when the precache file list changes.
-const CACHE = 'rtl-markdown-v2';
+const CACHE = 'rtl-markdown-v3';
 const FILES = [
   './',
   'index.html',
@@ -22,8 +22,11 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
+  // no-cache revalidates against GitHub Pages (which sends max-age=600) instead
+  // of storing a stale copy from the browser's HTTP cache.
+  const requests = FILES.map((file) => new Request(file, { cache: 'no-cache' }));
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()),
+    caches.open(CACHE).then((cache) => cache.addAll(requests)).then(() => self.skipWaiting()),
   );
 });
 
@@ -39,7 +42,9 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   event.respondWith(
-    fetch(request)
+    // Revalidate with the server rather than serving a stale 10-minute HTTP cache
+    // entry; still falls back to Cache Storage when offline.
+    fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
