@@ -6,7 +6,9 @@
  * The text is turned into HTML by marked, cleaned by DOMPurify, put in the
  * preview, and then every right-to-left block of the preview gets dir="rtl" from
  * the same scan and writer the browser extension uses (BidiDom, BidiApply). The
- * preview itself is left-to-right, so English blocks stay as they are.
+ * preview itself is left-to-right, so English blocks stay as they are. The editor
+ * follows the same typing-direction fix as the extension so switching from an
+ * English word to Arabic flips the field to RTL.
  * Everything runs in this page: no network requests, no storage.
  * Needs marked, DOMPurify and the engine files, loaded before this one.
  */
@@ -26,7 +28,22 @@
     }
   });
 
+  // Same typing-direction rule as the extension: dir="auto" fixes the whole
+  // textarea to its first strong character, so a Latin-first Arabic text stays
+  // LTR. setTypingRtl lifts dir="auto" while the field is RTL; clearTyping puts
+  // it back once the text is LTR again.
+  function syncInputDirection() {
+    const verdict = BidiPolicy.decideTyping({
+      detected: BidiEngine.detectDirection(src.value),
+      computedDirection: getComputedStyle(src).direction,
+      applied: BidiApply.isTypingApplied(src),
+    });
+    if (verdict === 'set-rtl') BidiApply.setTypingRtl(src);
+    else if (verdict === 'restore') BidiApply.clearTyping(src);
+  }
+
   function render() {
+    syncInputDirection();
     const text = src.value;
     const hasText = text.trim() !== '';
     $('empty').hidden = hasText;
@@ -64,6 +81,7 @@
   }
 
   src.addEventListener('input', renderSoon);
+  src.addEventListener('compositionend', renderSoon);
   src.addEventListener('paste', () => {
     // Pasting into an empty box on a narrow screen: show the result.
     if (narrow.matches && src.value.trim() === '') setTimeout(() => setView('preview'), 100);

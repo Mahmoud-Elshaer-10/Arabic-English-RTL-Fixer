@@ -104,7 +104,8 @@ main { flex: 1; min-block-size: 0; display: grid; grid-template-columns: 1fr 1fr
   border-radius: 14px;
   background: transparent;
   color: var(--ink);
-  font: 14px/1.7 "Cascadia Mono", Consolas, "Segoe UI", "Noto Sans Arabic", monospace;
+  /* 16px minimum prevents iOS Safari from auto-zooming when the field is focused. */
+  font: 16px/1.7 "Cascadia Mono", Consolas, "Segoe UI", "Noto Sans Arabic", monospace;
 }
 #src:focus-visible { outline-offset: -3px; }
 #empty { margin: 0; padding: 18px; color: var(--muted); }
