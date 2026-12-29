@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#123b6a">
+<meta name="description" content="Markdown viewer for mixed Arabic/English text. Runs locally in the browser; sends nothing anywhere.">
+<title>Arabic-English RTL Fixer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <img src="icons/icon-192.png" alt="" width="40" height="40">
+  <div class="head-text">
+    <h1>Arabic-English RTL Fixer</h1>
+    <p>معاينة Markdown بالاتجاه الصحيح</p>
+  </div>
+  <button type="button" class="head-btn" id="install" hidden>تثبيت التطبيق</button>
+</header>
+
+<div class="tools">
+  <button type="button" class="tool" id="paste">لصق من الحافظة</button>
+  <button type="button" class="tool" id="clear">مسح</button>
+  <div class="seg" id="seg">
+    <button type="button" data-view="edit" aria-pressed="true">كتابة</button>
+    <button type="button" data-view="preview" aria-pressed="false">معاينة</button>
+  </div>
+</div>
+<p id="note" class="note" aria-live="polite" hidden></p>
+
+<main id="main" data-view="edit">
+  <section class="pane" id="paneSrc">
+    <textarea id="src" dir="auto" spellcheck="false" placeholder="الصق نص Markdown هنا" aria-label="نص Markdown"></textarea>
+  </section>
+  <section class="pane" id="paneOut" aria-label="المعاينة">
+    <p id="empty">الصق نصاً بصيغة Markdown فيظهر هنا منسّقاً، والعربي منه يُقرأ من اليمين.</p>
+    <article id="out" class="md" dir="ltr"></article>
+  </section>
+</main>
+<p id="iosHint" class="note" hidden>للتثبيت على الآيفون: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».</p>
+
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="engine/detect.js"></script>
+<script src="engine/policy.js"></script>
+<script src="engine/dom.js"></script>
+<script src="engine/apply.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
